@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Solicitud de Soporte Técnico</title>
+    <!-- Carga de Tailwind CSS para un diseño moderno y accesible -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración de la fuente Inter -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-lg bg-white p-8 rounded-xl shadow-2xl border border-gray-100">
+
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-6 text-center">
+            Registro de Soporte Técnico
+        </h1>
+
+        <!-- Mensaje de Carga y Éxito/Error -->
+        <div id="loadingMessage" class="hidden text-center p-4 mb-4 rounded-lg bg-indigo-100 text-indigo-700 font-medium">
+            Enviando solicitud...
+        </div>
+
+        <div id="successMessage" class="hidden text-center p-6 mb-4 rounded-lg bg-green-100 text-green-700 border border-green-300">
+            <h2 class="text-xl font-bold mb-2">¡Solicitud Registrada con Éxito!</h2>
+            <p class="text-sm">Tu número de ticket es: <span id="ticketNumberDisplay" class="font-mono text-lg bg-green-200 p-1 rounded-md"></span></p>
+            <p class="mt-2 text-sm">Pronto un técnico revisará tu requerimiento.</p>
+            <button id="newTicketButton" class="mt-4 px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition duration-150">
+                Registrar Otra Solicitud
+            </button>
+        </div>
+
+        <div id="errorMessage" class="hidden text-center p-4 mb-4 rounded-lg bg-red-100 text-red-700 font-medium border border-red-300">
+            Ocurrió un error al enviar la solicitud. Por favor, intenta de nuevo.
+            <span id="errorDetails" class="block mt-2 text-xs font-normal"></span>
+        </div>
+
+        <!-- Formulario de Soporte (RF01.1) -->
+        <form id="supportForm" class="space-y-4">
+
+            <!-- Campo Nombre (Obligatorio) -->
+            <div>
+                <label for="userName" class="block text-sm font-medium text-gray-700 mb-1">
+                    Nombre Completo <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="userName" name="userName" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                       placeholder="Ej: Juan Pérez">
+                <p id="error-userName" class="text-red-500 text-xs mt-1 hidden">El nombre es obligatorio.</p>
+            </div>
+
+            <!-- Campo Email (Obligatorio - Contacto) -->
+            <div>
+                <label for="userEmail" class="block text-sm font-medium text-gray-700 mb-1">
+                    Email de Contacto <span class="text-red-500">*</span>
+                </label>
+                <input type="email" id="userEmail" name="userEmail" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                       placeholder="ejemplo@dominio.edu">
+                <p id="error-userEmail" class="text-red-500 text-xs mt-1 hidden">El email es obligatorio y debe ser válido.</p>
+            </div>
+
+            <!-- Campo Categoría (Obligatorio - Dropdown) -->
+            <div>
+                <label for="category" class="block text-sm font-medium text-gray-700 mb-1">
+                    Categoría del Problema <span class="text-red-500">*</span>
+                </label>
+                <select id="category" name="category" required
+                        class="w-full px-4 py-2 border border-gray-300 bg-white rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    <option value="" disabled selected>Selecciona una categoría</option>
+                    <option value="hardware">Falla de Hardware (PC, Impresora, etc.)</option>
+                    <option value="software">Problemas de Software/Aplicación</option>
+                    <option value="network">Problemas de Red/Conexión a Internet</option>
+                    <option value="account">Cuentas y Contraseñas</option>
+                    <option value="other">Otro</option>
+                </select>
+                <p id="error-category" class="text-red-500 text-xs mt-1 hidden">La categoría es obligatoria.</p>
+            </div>
+
+            <!-- Campo Prioridad Sugerida (Dropdown) -->
+            <div>
+                <label for="priority" class="block text-sm font-medium text-gray-700 mb-1">
+                    Prioridad Sugerida (Opcional)
+                </label>
+                <select id="priority" name="priority"
+                        class="w-full px-4 py-2 border border-gray-300 bg-white rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    <option value="low">Baja</option>
+                    <option value="medium" selected>Media (Por defecto)</option>
+                    <option value="high">Alta (Requiere atención urgente)</option>
+                </select>
+            </div>
+
+            <!-- Campo Descripción (Obligatorio) -->
+            <div>
+                <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
+                    Descripción Detallada del Problema <span class="text-red-500">*</span>
+                </label>
+                
+                <textarea id="description" name="description" rows="4" required
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                          placeholder="Describe el problema, cuándo ocurrió y los pasos para reproducirlo."></textarea>
+                
+                <button type="button" id="generateSummaryButton" 
+                        class="w-full mt-2 flex items-center justify-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 disabled:bg-gray-400">
+                    <svg id="summarySpinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Generar Resumen para el Técnico ✨
+                </button>
+
+                <p id="error-description" class="text-red-500 text-xs mt-1 hidden">La descripción es obligatoria.</p>
+            </div>
+            
+            <!-- Campo Resumen Generado por Gemini (Nuevo) -->
+            <div id="summaryContainer" class="hidden mt-4 p-4 border border-indigo-300 rounded-lg bg-indigo-50">
+                <label class="block text-sm font-bold text-indigo-700 mb-2">
+                    Resumen Generado (para el Técnico)
+                </label>
+                <textarea id="generatedSummary" name="generatedSummary" rows="2" readonly
+                          class="w-full px-3 py-2 border border-indigo-200 rounded-lg bg-white text-gray-700 focus:outline-none resize-none"
+                          placeholder="Resumen conciso generado por IA..."></textarea>
+                <button type="button" id="clearSummaryButton" class="mt-2 text-xs text-indigo-500 hover:text-indigo-700">
+                    [x] Borrar Resumen
+                </button>
+                <p class="mt-1 text-xs text-indigo-500">
+                    Este resumen conciso se incluirá en el ticket para acelerar el diagnóstico inicial.
+                </p>
+            </div>
+
+
+            <!-- Botón de Envío -->
+            <button type="submit" id="submitButton"
+                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150">
+                Enviar Solicitud de Soporte
+            </button>
+        </form>
+
+        <p class="mt-6 text-xs text-gray-500 text-center">
+            *Nota: Los datos de transmisión están protegidos con HTTPS/TLS (RNF01.3) y el formulario carga rápidamente (RNF01.1).
+        </p>
+    </div>
+
+    <!-- Módulo de Firebase y Funcionalidad Gemini LLM -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, serverTimestamp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Establecer el nivel de registro de Firebase a Debug para ver logs en consola
+        setLogLevel('debug');
+
+        // Variables globales (proporcionadas por el entorno de Canvas)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db;
+        let auth;
+        let userId = null;
+
+        // Elementos del DOM
+        const supportForm = document.getElementById('supportForm');
+        const submitButton = document.getElementById('submitButton');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const ticketNumberDisplay = document.getElementById('ticketNumberDisplay');
+        const newTicketButton = document.getElementById('newTicketButton');
+        
+        // Nuevos elementos del DOM para la funcionalidad Gemini
+        const descriptionTextarea = document.getElementById('description');
+        const generateSummaryButton = document.getElementById('generateSummaryButton');
+        const summarySpinner = document.getElementById('summarySpinner');
+        const summaryContainer = document.getElementById('summaryContainer');
+        const generatedSummaryTextarea = document.getElementById('generatedSummary');
+        const clearSummaryButton = document.getElementById('clearSummaryButton');
+
+
+        /**
+         * Inicializa Firebase y autentica al usuario.
+         */
+        async function initializeFirebase() {
+            try {
+                if (Object.keys(firebaseConfig).length === 0) {
+                    console.error("Firebase config is missing or empty.");
+                    throw new Error("Missing Firebase configuration.");
+                }
+
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Autenticación: usar token personalizado si está disponible, sino iniciar sesión anónimamente
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // Asignar el userId después de la autenticación
+                userId = auth.currentUser?.uid || crypto.randomUUID();
+                console.log("Firebase inicializado y usuario autenticado:", userId);
+
+            } catch (error) {
+                console.error("Error al inicializar Firebase o autenticar:", error);
+                showError("No se pudo conectar a la base de datos.");
+            }
+        }
+
+        /**
+         * Genera un ID de ticket único y fácil de leer.
+         * Utiliza el timestamp y una porción del ID del documento de Firestore para asegurar unicidad.
+         * @param {string} categoryPrefix - Prefijo basado en la categoría.
+         * @param {string} docId - El ID del documento de Firestore.
+         * @returns {string} El número de ticket único.
+         */
+        function generateTicketId(categoryPrefix, docId) {
+            const datePart = new Date().toISOString().substring(2, 10).replace(/-/g, ''); // YYMMDD
+            const randomPart = docId.substring(0, 5).toUpperCase(); // 5 caracteres del ID de doc
+            return `${categoryPrefix.toUpperCase()}-${datePart}-${randomPart}`;
+        }
+
+        /**
+         * Oculta todos los mensajes (carga, éxito, error).
+         */
+        function hideAllMessages() {
+            loadingMessage.classList.add('hidden');
+            successMessage.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+        }
+
+        /**
+         * Muestra un mensaje de error.
+         */
+        function showError(details = "Por favor, verifica tu conexión.") {
+            hideAllMessages();
+            errorMessage.classList.remove('hidden');
+            document.getElementById('errorDetails').textContent = details;
+        }
+
+        /**
+         * Valida los campos obligatorios del formulario (RF01.3).
+         * @param {Object} formData - Los datos del formulario.
+         * @returns {boolean} true si la validación es exitosa.
+         */
+        function validateForm(formData) {
+            let isValid = true;
+            hideAllErrors();
+
+            const requiredFields = ['userName', 'userEmail', 'category', 'description'];
+            
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field);
+                const errorElement = document.getElementById(`error-${field}`);
+                
+                if (!formData[field] || formData[field].trim() === "") {
+                    isValid = false;
+                    element.classList.add('border-red-500');
+                    if (errorElement) errorElement.classList.remove('hidden');
+                } else {
+                    element.classList.remove('border-red-500');
+                }
+            });
+
+            // Validación básica de formato de email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formData.userEmail)) {
+                isValid = false;
+                const emailElement = document.getElementById('userEmail');
+                const errorEmailElement = document.getElementById('error-userEmail');
+                emailElement.classList.add('border-red-500');
+                if (errorEmailElement) errorEmailElement.textContent = "El email debe tener un formato válido.";
+                if (errorEmailElement) errorEmailElement.classList.remove('hidden');
+            }
+
+            return isValid;
+        }
+
+        /**
+         * Oculta todos los mensajes de error del formulario.
+         */
+        function hideAllErrors() {
+            document.querySelectorAll('[id^="error-"]').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.border-red-500').forEach(el => el.classList.remove('border-red-500'));
+        }
+        
+        /**
+         * Función genérica para llamar a la API de Gemini con manejo de reintentos.
+         * @param {string} userPrompt - El texto principal del usuario.
+         * @param {string} systemPrompt - Instrucción para guiar el comportamiento del modelo.
+         * @returns {Promise<string>} El texto generado.
+         */
+        async function callGeminiAPI(userPrompt, systemPrompt) {
+            const apiKey = ""; // Dejar como cadena vacía
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const maxRetries = 3;
+            let delay = 1000;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429) {
+                        if (i < maxRetries - 1) {
+                            console.warn(`Tasa límite excedida. Reintentando en ${delay / 1000}s...`);
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            delay *= 2; // Retroceso exponencial
+                            continue;
+                        }
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`Error HTTP: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if (text) {
+                        return text;
+                    } else {
+                        throw new Error("Respuesta de la API vacía o inesperada.");
+                    }
+
+                } catch (error) {
+                    if (i === maxRetries - 1) {
+                        throw new Error(`Fallo de la API después de ${maxRetries} intentos: ${error.message}`);
+                    }
+                    console.error(`Error en el intento ${i + 1}:`, error);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Retroceso exponencial
+                }
+            }
+            throw new Error("Fallo desconocido al llamar a la API.");
+        }
+
+        /**
+         * Maneja la generación del resumen de IA.
+         */
+        async function handleGenerateSummary() {
+            const description = descriptionTextarea.value.trim();
+
+            if (description.length < 50) {
+                generatedSummaryTextarea.value = "Por favor, proporciona una descripción más detallada (mínimo 50 caracteres) antes de generar un resumen.";
+                summaryContainer.classList.remove('hidden');
+                return;
+            }
+
+            // UI Feedback
+            generateSummaryButton.disabled = true;
+            generateSummaryButton.textContent = "Generando...";
+            summarySpinner.classList.remove('hidden');
+            generatedSummaryTextarea.value = "Esperando la respuesta de la IA...";
+            summaryContainer.classList.remove('hidden');
+            
+            const systemPrompt = "Actúa como un analista de soporte técnico conciso. Tu tarea es tomar la descripción detallada de un problema proporcionada por el usuario y resumirla en una sola oración clara y técnica. El resumen debe identificar el sistema o hardware afectado y la naturaleza principal del fallo. No uses frases introductorias ni conclusiones. Ve directamente al resumen.";
+            const userPrompt = `Descripción del problema: ${description}`;
+
+            try {
+                const summary = await callGeminiAPI(userPrompt, systemPrompt);
+                generatedSummaryTextarea.value = summary.trim();
+
+            } catch (error) {
+                generatedSummaryTextarea.value = "Error al generar el resumen. Inténtalo de nuevo.";
+                console.error("Gemini API Error:", error);
+                
+            } finally {
+                // Restaurar UI
+                generateSummaryButton.disabled = false;
+                generateSummaryButton.textContent = "Generar Resumen para el Técnico ✨";
+                summarySpinner.classList.add('hidden');
+            }
+        }
+        
+        // Event Listeners for the new feature
+        generateSummaryButton.addEventListener('click', handleGenerateSummary);
+        clearSummaryButton.addEventListener('click', () => {
+            generatedSummaryTextarea.value = '';
+            summaryContainer.classList.add('hidden');
+        });
+
+        /**
+         * Maneja el envío del formulario.
+         */
+        supportForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAllMessages();
+            hideAllErrors();
+
+            // Deshabilitar botón y mostrar mensaje de carga
+            submitButton.disabled = true;
+            submitButton.textContent = "Enviando...";
+            loadingMessage.classList.remove('hidden');
+
+            const formData = {
+                userName: document.getElementById('userName').value.trim(),
+                userEmail: document.getElementById('userEmail').value.trim(),
+                category: document.getElementById('category').value,
+                description: document.getElementById('description').value.trim(),
+                suggestedPriority: document.getElementById('priority').value,
+            };
+
+            // 1. Validación de Campos (RF01.3)
+            if (!validateForm(formData)) {
+                submitButton.disabled = false;
+                submitButton.textContent = "Enviar Solicitud de Soporte";
+                loadingMessage.classList.add('hidden');
+                showError("Por favor, corrige los campos obligatorios.");
+                return;
+            }
+
+            try {
+                if (!db || !userId) {
+                    await initializeFirebase();
+                }
+
+                // Definir la referencia del documento para obtener un ID único (RF01.2)
+                const ticketsCollectionRef = collection(db, `artifacts/${appId}/public/data/tickets`);
+                const newTicketRef = doc(ticketsCollectionRef);
+                const docId = newTicketRef.id;
+
+                // 2. Generación de ID de Ticket único (RF01.2)
+                const categoryPrefix = formData.category.substring(0, 3);
+                const ticketId = generateTicketId(categoryPrefix, docId);
+
+                const aiSummary = generatedSummaryTextarea.value.trim();
+
+                const ticketData = {
+                    ticketId: ticketId, // Número de ticket único
+                    category: formData.category, // Categoría del problema
+                    description: formData.description,
+                    // Incluir el resumen generado por IA si está presente y no es un mensaje de error
+                    aiSummary: (aiSummary && !aiSummary.includes("Error al generar")) ? aiSummary : null, 
+                    userName: formData.userName,
+                    userEmail: formData.userEmail,
+                    suggestedPriority: formData.suggestedPriority,
+                    status: 'Open', // Estado inicial
+                    // Asignación automática de timestamp (RF01.2)
+                    timestamp: serverTimestamp(),
+                    // Datos para referencia interna
+                    submitterId: userId,
+                    appId: appId
+                };
+
+                // 3. Guardar en la base de datos (Criterio de Aceptación)
+                await setDoc(newTicketRef, ticketData);
+
+                // 4. Confirmación visual de envío exitoso (Criterio de Aceptación)
+                hideAllMessages();
+                supportForm.classList.add('hidden');
+                ticketNumberDisplay.textContent = ticketId;
+                successMessage.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error al registrar el ticket:", error);
+                showError(`Detalles: ${error.message}`);
+            } finally {
+                // El botón solo se habilita si hay un error
+                if (successMessage.classList.contains('hidden')) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = "Enviar Solicitud de Soporte";
+                }
+            }
+        });
+
+        // Evento para empezar un nuevo ticket
+        newTicketButton.addEventListener('click', () => {
+            supportForm.reset();
+            hideAllMessages();
+            summaryContainer.classList.add('hidden'); // Ocultar el resumen
+            generatedSummaryTextarea.value = ''; // Limpiar el resumen
+            supportForm.classList.remove('hidden');
+            submitButton.disabled = false;
+            submitButton.textContent = "Enviar Solicitud de Soporte";
+        });
+
+
+        // Inicializar Firebase al cargar la página
+        initializeFirebase();
+
+    </script>
+</body>
+</html>
